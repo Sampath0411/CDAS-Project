@@ -39,7 +39,7 @@ export function ShopFormDialog({ open, onOpenChange, item, onSaved }: Props) {
     } else {
       reset({ status: true })
     }
-  }, [item, reset, setValue])
+  }, [item, reset, setValue, open])
 
   const onSubmit = async (data: ShopInput) => {
     try {

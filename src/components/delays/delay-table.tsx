@@ -24,7 +24,7 @@ export function DelayTable() {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["delays", page, shop, agency, from, to, search],
-    queryFn: () => getDelays(page, 25, { shop, agency, from, to }),
+    queryFn: () => getDelays(page, 25, { shop, agency, from, to, search }),
   })
 
   const setParam = (key: string, value: string) => {

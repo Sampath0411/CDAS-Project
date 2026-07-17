@@ -24,7 +24,7 @@ export function AgencyDistributionChart() {
       <ResponsiveContainer width="100%" height={260}>
         <PieChart>
           <Pie data={data} dataKey="count" nameKey="agency" cx="50%" cy="50%" outerRadius={80}
-            label={({ payload, percent }: any) => `${payload?.agency || ''} ${(percent || 0).toFixed(0)}%`}
+            label={({ payload, percent }: any) => `${payload?.agency || ''} ${Math.round((percent || 0) * 100)}%`}
             isAnimationActive={false}>
             {data?.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
           </Pie>

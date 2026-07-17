@@ -52,7 +52,7 @@ export function UserFormDialog({ open, onOpenChange, item, onSaved, onSave }: Pr
     } else {
       reset({ role: "dept_user", active_status: true })
     }
-  }, [item, reset, setValue])
+  }, [item, reset, setValue, open])
 
   const onSubmit = async (data: any) => {
     try {

@@ -41,7 +41,8 @@ export async function createShop(data: ShopInput) {
 export async function updateShop(code: string, data: Partial<ShopInput>) {
   const { profile } = await getUser()
   if (!profile || !isAdmin(profile.role)) throw new Error("Forbidden")
-  const { error } = await adminClient.from("shops").update(data).eq("shop_code", code)
+  const parsed = shopSchema.partial().parse(data)
+  const { error } = await adminClient.from("shops").update(parsed).eq("shop_code", code)
   if (error) throw new Error(error.message)
   revalidatePath("/equipment")
 }
@@ -67,7 +68,8 @@ export async function createEquipment(data: EquipmentInput) {
 export async function updateEquipment(code: string, data: Partial<EquipmentInput>) {
   const { profile } = await getUser()
   if (!profile || !isAdmin(profile.role)) throw new Error("Forbidden")
-  const { error } = await adminClient.from("equipment").update(data).eq("eqpt_code", code)
+  const parsed = equipmentSchema.partial().parse(data)
+  const { error } = await adminClient.from("equipment").update(parsed).eq("eqpt_code", code)
   if (error) throw new Error(error.message)
   revalidatePath("/equipment")
 }
@@ -93,7 +95,8 @@ export async function createSubEquipment(data: SubEquipmentInput) {
 export async function updateSubEquipment(code: string, data: Partial<SubEquipmentInput>) {
   const { profile } = await getUser()
   if (!profile || !isAdmin(profile.role)) throw new Error("Forbidden")
-  const { error } = await adminClient.from("sub_equipment").update(data).eq("sub_eqpt_code", code)
+  const parsed = subEquipmentSchema.partial().parse(data)
+  const { error } = await adminClient.from("sub_equipment").update(parsed).eq("sub_eqpt_code", code)
   if (error) throw new Error(error.message)
   revalidatePath("/equipment")
 }

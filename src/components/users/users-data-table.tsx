@@ -32,10 +32,6 @@ export function UsersManagement() {
   const [editItem, setEditItem] = useState<any>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
 
-  if (currentUser?.role !== "sys_admin") {
-    return <div className="flex items-center justify-center h-64 text-muted-foreground">Access denied.</div>
-  }
-
   const { data, isLoading, error } = useQuery({
     queryKey: ["users", page, search],
     queryFn: () => getUsers(page, search),
@@ -63,6 +59,10 @@ export function UsersManagement() {
     ),
     },
   ]
+
+  if (currentUser?.role !== "sys_admin") {
+    return <div className="flex items-center justify-center h-64 text-muted-foreground">Access denied.</div>
+  }
 
   return (
     <>

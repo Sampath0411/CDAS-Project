@@ -29,6 +29,15 @@ export function PasswordForm() {
   const onSubmit = async (data: any) => {
     setSaving(true)
     try {
+      // Verify current password by attempting sign-in
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user?.email) throw new Error("Session expired — log in again")
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: data.current,
+      })
+      if (reauthError) throw new Error("Current password is incorrect")
+
       const { error } = await supabase.auth.updateUser({ password: data.new })
       if (error) throw error
       toast.success("Password changed")
@@ -52,6 +61,7 @@ export function PasswordForm() {
         <div className="space-y-2">
           <Label htmlFor="new">New Password</Label>
           <Input id="new" type="password" {...register("new")} />
+          {errors.new && <p className="text-xs text-destructive">{String(errors.new.message || "")}</p>}
         </div>
         <div className="space-y-2">
           <Label htmlFor="confirm">Confirm New Password</Label>

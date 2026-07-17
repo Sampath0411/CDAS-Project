@@ -3,14 +3,26 @@
 import { GlassCard } from "@/components/shared/glass-card"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
-import { useState } from "react"
+import { useState, useEffect } from "react"
+
+const STORAGE_KEY = "cdas-notification-settings"
+
+const defaults = { emailAlerts: true, pushAlerts: false, digestWeekly: false }
+
+function loadSettings(): typeof defaults {
+  if (typeof window === "undefined") return defaults
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    return stored ? { ...defaults, ...JSON.parse(stored) } : defaults
+  } catch { return defaults }
+}
 
 export function NotificationSettings() {
-  const [settings, setSettings] = useState({
-    emailAlerts: true,
-    pushAlerts: false,
-    digestWeekly: false,
-  })
+  const [settings, setSettings] = useState(loadSettings)
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+  }, [settings])
 
   return (
     <GlassCard className="max-w-lg p-6">

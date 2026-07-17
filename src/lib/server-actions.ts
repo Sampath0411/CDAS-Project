@@ -9,20 +9,26 @@ export async function getDashboardKpi() {
   const today = new Date().toISOString().split("T")[0]
   const monthStart = new Date()
   monthStart.setDate(1)
+  monthStart.setHours(0, 0, 0, 0)
   const monthStartStr = monthStart.toISOString()
 
-  const [todayCount, activeCount, monthlyCount, equipCount] = await Promise.all([
-    admin.from("delay_data").select("*", { count: "exact", head: true }).gte("delay_from", today),
-    admin.from("delay_data").select("*", { count: "exact", head: true }).eq("status", "active"),
-    admin.from("delay_data").select("*", { count: "exact", head: true }).gte("delay_from", monthStartStr),
-    admin.from("delay_data").select("equipment_name", { count: "exact", head: true }),
-  ])
+  try {
+    const [todayCount, activeCount, monthlyCount, equipCount] = await Promise.all([
+      admin.from("delay_data").select("*", { count: "exact", head: true }).gte("delay_from", today),
+      admin.from("delay_data").select("*", { count: "exact", head: true }).eq("status", "active"),
+      admin.from("delay_data").select("*", { count: "exact", head: true }).gte("delay_from", monthStartStr),
+      admin.from("delay_data").select("equipment_name", { count: "exact", head: true }),
+    ])
 
-  return {
-    todayCount: todayCount.count || 0,
-    activeCount: activeCount.count || 0,
-    monthlyCount: monthlyCount.count || 0,
-    equipCount: equipCount.count || 0,
+    return {
+      todayCount: todayCount.count || 0,
+      activeCount: activeCount.count || 0,
+      monthlyCount: monthlyCount.count || 0,
+      equipCount: equipCount.count || 0,
+    }
+  } catch (e) {
+    console.error("getDashboardKpi error:", e)
+    return { todayCount: 0, activeCount: 0, monthlyCount: 0, equipCount: 0 }
   }
 }
 
@@ -117,7 +123,8 @@ export async function getDelays(page: number, pageSize: number, filters: any = {
   if (filters.shop) q = q.eq("shop_code", filters.shop)
   if (filters.agency) q = q.eq("agency", filters.agency)
   if (filters.from) q = q.gte("delay_from", filters.from)
-  if (filters.to) q = q.lte("delay_from", filters.to + "T23:59:59")
+  if (filters.to) q = q.lte("delay_upto", filters.to + "T23:59:59")
+  if (filters.search) q = q.or(`equipment_name.ilike.%${filters.search}%,delay_desc.ilike.%${filters.search}%`)
 
   const from = (page - 1) * pageSize
   q = q.range(from, from + pageSize - 1)
